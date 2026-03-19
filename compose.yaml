@@ -1,15 +1,36 @@
 services:
+
+
   TaskApp:
     container_name: TaskApp
     depends_on:
       Database:
         condition: service_healthy
     ports:
-      - "${APP_PORT}:8080"
+      - "${TASKAPP_PORT}:8080"
     environment:
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
+
+
   Database:
     container_name: TaskAppDB
+    image: mysql:latest
+    environment:
+      - MYSQL_DATABASE=TASKAPP_DB
+      - MYSQL_USER=${DB_USERNAME}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "${TASKAPP_DB_PORT}:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u$DB_USERNAME", "-p$DB_PASSWORD" ]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 10s  # da tiempo a que arranque MySQL
+    volumes:
+      - taskapp_mysql_data:/var/lib/mysql
 
-
+volumes:
+  taskapp_mysql_data:
